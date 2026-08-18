@@ -15,9 +15,12 @@ export function AdminDashboardPage() {
   return (
     <main className="page">
       <h1>Admin dashboard</h1>
-      <p>
+      <p style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
         <Link className="btn btn-secondary" to="/admin/activities">
           Manage activities
+        </Link>
+        <Link className="btn btn-secondary" to="/admin/employees">
+          Browse employees
         </Link>
       </p>
 

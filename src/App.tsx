@@ -12,6 +12,8 @@ import { CreateActivityPage } from './pages/admin/CreateActivityPage'
 import { EditActivityPage } from './pages/admin/EditActivityPage'
 import { ActivityDetailsPage } from './pages/ActivityDetailsPage'
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
+import { EmployeeDetailPage } from './pages/admin/EmployeeDetailPage'
+import { EmployeesListPage } from './pages/admin/EmployeesListPage'
 import { NotificationsPage } from './pages/admin/NotificationsPage'
 import { AvailableActivitiesPage } from './pages/AvailableActivitiesPage'
 import { CompletionHistoryPage } from './pages/CompletionHistoryPage'
@@ -47,6 +49,8 @@ function App() {
                 <Route path="/admin/activities" element={<ActivitiesListPage />} />
                 <Route path="/admin/activities/new" element={<CreateActivityPage />} />
                 <Route path="/admin/activities/:eventId" element={<EditActivityPage />} />
+                <Route path="/admin/employees" element={<EmployeesListPage />} />
+                <Route path="/admin/employees/:uid" element={<EmployeeDetailPage />} />
               </Route>
             </Route>
           </Route>
