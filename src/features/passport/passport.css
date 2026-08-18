@@ -1,0 +1,24 @@
+.passport-overall {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.passport-progress-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.passport-progress-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.passport-progress-list progress {
+  flex: 1;
+  height: 0.6rem;
+}

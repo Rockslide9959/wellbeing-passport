@@ -16,6 +16,38 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function eventDoc(eventId) {
+      return get(/databases/$(database)/documents/events/$(eventId));
+    }
+
+    function callerProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isValidCategoryProgressMap(map) {
+      return map.keys().hasOnly(
+          ['physical', 'emotional-mental', 'occupational', 'intellectual', 'financial', 'community-environmental'])
+        && map.physical is int && map.physical >= 0 && map.physical <= 6
+        && map['emotional-mental'] is int && map['emotional-mental'] >= 0 && map['emotional-mental'] <= 6
+        && map.occupational is int && map.occupational >= 0 && map.occupational <= 6
+        && map.intellectual is int && map.intellectual >= 0 && map.intellectual <= 6
+        && map.financial is int && map.financial >= 0 && map.financial <= 6
+        && map['community-environmental'] is int && map['community-environmental'] >= 0
+        && map['community-environmental'] <= 6;
+    }
+
+    // A brand-new passport is created either fully empty (passport rollover) or
+    // with the very first completion already applied in the same write (lazy
+    // creation on an employee's first-ever completion — see passportService.ts)
+    // — so at most one category may be 1, and every other category must be 0.
+    function isValidFreshCategoryProgress(map) {
+      return isValidCategoryProgressMap(map)
+        && map.physical <= 1 && map['emotional-mental'] <= 1 && map.occupational <= 1
+        && map.intellectual <= 1 && map.financial <= 1 && map['community-environmental'] <= 1
+        && (map.physical + map['emotional-mental'] + map.occupational + map.intellectual
+            + map.financial + map['community-environmental']) <= 1;
+    }
+
     match /users/{userId} {
       allow get: if isSelf(userId) || isAdmin();
       allow list: if isAdmin();
@@ -44,7 +76,9 @@ service cloud.firestore {
       // Employees may only see activities that were published (including ones
       // later cancelled, so the cancellation is visible); drafts and archived
       // activities are admin-only.
-      allow get, list: if isAdmin() || resource.data.status in ['published', 'cancelled'];
+      // resource is null when get()-ing a nonexistent doc; allow that through
+      // (there's nothing to protect) rather than letting resource.data throw.
+      allow get, list: if isAdmin() || resource == null || resource.data.status in ['published', 'cancelled'];
 
       allow create: if isAdmin()
         && request.resource.data.createdBy == request.auth.uid
@@ -74,6 +108,130 @@ service cloud.firestore {
 
       // Prefer archiving over deleting activities that may already have completions.
       allow delete: if false;
+    }
+
+    match /completions/{completionId} {
+      // resource is null when get()-ing a completion that doesn't exist yet
+      // (e.g. checking whether the caller has already completed an activity)
+      // — allow that through rather than letting resource.data throw.
+      allow get, list: if isAdmin()
+        || resource == null
+        || (isSignedIn() && resource.data.employeeUid == request.auth.uid);
+
+      // Honest self-reporting: eligibility (event published, within the trusted
+      // server-evaluated submission window) and identity snapshots are enforced
+      // here so they can't be forged client-side. The deterministic
+      // "{uid}_{eventId}" id means a duplicate attempt is evaluated as an update
+      // (not a create) and is rejected below, preventing double completion.
+      allow create: if isSelf(request.resource.data.employeeUid)
+        && completionId == request.auth.uid + '_' + request.resource.data.eventId
+        && eventDoc(request.resource.data.eventId).data.status == 'published'
+        && eventDoc(request.resource.data.eventId).data.category == request.resource.data.category
+        && request.time >= eventDoc(request.resource.data.eventId).data.submissionOpensAt
+        && request.time <= eventDoc(request.resource.data.eventId).data.submissionClosesAt
+        && callerProfile().data.fullName == request.resource.data.employeeName
+        && callerProfile().data.employeeNumber == request.resource.data.employeeNumber
+        && request.resource.data.completedAt == request.time
+        && request.resource.data.countsTowardPassport is bool
+        && request.resource.data.correction == null
+        && request.resource.data.keys().hasOnly([
+          'employeeUid', 'employeeName', 'employeeNumber', 'eventId', 'eventTitle', 'category',
+          'completedAt', 'countsTowardPassport', 'passportId', 'slotNumber', 'correction'
+        ]);
+
+      // Admin corrections only. Identity/event snapshot fields and the original
+      // completion time are immutable; only the passport-progress fields may
+      // change, and a correction record (with the acting admin + server time)
+      // must be attached — corrections are audited, never silently applied.
+      allow update: if isAdmin()
+        && request.resource.data.employeeUid == resource.data.employeeUid
+        && request.resource.data.employeeName == resource.data.employeeName
+        && request.resource.data.employeeNumber == resource.data.employeeNumber
+        && request.resource.data.eventId == resource.data.eventId
+        && request.resource.data.eventTitle == resource.data.eventTitle
+        && request.resource.data.category == resource.data.category
+        && request.resource.data.completedAt == resource.data.completedAt
+        && request.resource.data.correction != null
+        && request.resource.data.correction.correctedBy == request.auth.uid
+        && request.resource.data.correction.correctedAt == request.time;
+
+      // Immutable participation history — never deleted, only corrected.
+      allow delete: if false;
+    }
+
+    match /passportCounters/{uid} {
+      allow get: if isSelf(uid) || isAdmin();
+
+      allow create: if isSelf(uid)
+        && request.resource.data.employeeUid == uid
+        && request.resource.data.activePassportNumber == 1;
+
+      // Only ever advances by exactly one, when a passport completes and rolls over.
+      allow update: if isSelf(uid)
+        && request.resource.data.employeeUid == uid
+        && request.resource.data.activePassportNumber == resource.data.activePassportNumber + 1;
+
+      allow delete: if false;
+    }
+
+    match /passports/{passportId} {
+      // Same nonexistent-doc guard as above (e.g. the very first read of an
+      // employee's active passport, before they've completed anything).
+      allow get, list: if isAdmin()
+        || resource == null
+        || (isSignedIn() && resource.data.employeeUid == request.auth.uid);
+
+      allow create: if isSelf(request.resource.data.employeeUid)
+        && request.resource.data.status == 'active'
+        && request.resource.data.completedAt == null
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.createdAt == request.time
+        && isValidFreshCategoryProgress(request.resource.data.categoryProgress)
+        && request.resource.data.overallProgress == (
+            request.resource.data.categoryProgress.physical
+            + request.resource.data.categoryProgress['emotional-mental']
+            + request.resource.data.categoryProgress.occupational
+            + request.resource.data.categoryProgress.intellectual
+            + request.resource.data.categoryProgress.financial
+            + request.resource.data.categoryProgress['community-environmental']
+          );
+
+      // Progress updates (employee completions advancing their own active
+      // passport) and corrections (admin adjusting a category count) both flow
+      // through here. This enforces ownership/admin access, immutable identity
+      // fields, valid shape, and a one-way active -> completed transition
+      // (a completed passport can never be reopened). Precise per-write delta
+      // validation (exactly one category changing by exactly +/-1) is planned
+      // as part of the dedicated security-rules hardening pass — see the
+      // README "Known limitations" section.
+      allow update: if (isSelf(resource.data.employeeUid) || isAdmin())
+        && request.resource.data.employeeUid == resource.data.employeeUid
+        && request.resource.data.passportNumber == resource.data.passportNumber
+        && request.resource.data.startedAt == resource.data.startedAt
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.status in ['active', 'completed']
+        && (resource.data.status == 'active' || request.resource.data.status == resource.data.status)
+        && isValidCategoryProgressMap(request.resource.data.categoryProgress);
+
+      // Preserved permanently in passport history — never deleted.
+      allow delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow get, list: if isAdmin();
+
+      // Written by the completing employee's own client as part of the
+      // completion transaction (there is no trusted backend to do this on
+      // Spark). The deterministic id prevents duplicates on transaction retry.
+      // Notifications are a convenience/awareness layer, not the source of
+      // truth — admins can always verify against completions/passports data
+      // directly even if a client failed to create one.
+      allow create: if isSelf(request.resource.data.employeeUid)
+        && notificationId == 'passport_' + request.resource.data.passportId
+        && request.resource.data.type == 'passport-completed'
+        && request.resource.data.completedAt == request.time;
+
+      allow update, delete: if false;
     }
 
     // Deny everything else by default; future collections opt in explicitly.

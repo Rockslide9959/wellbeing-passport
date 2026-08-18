@@ -12,8 +12,12 @@ import { EditActivityPage } from './pages/admin/EditActivityPage'
 import { ActivityDetailsPage } from './pages/ActivityDetailsPage'
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
 import { AvailableActivitiesPage } from './pages/AvailableActivitiesPage'
+import { CompletionHistoryPage } from './pages/CompletionHistoryPage'
+import { CurrentPassportPage } from './pages/CurrentPassportPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PassportDetailsPage } from './pages/PassportDetailsPage'
+import { PreviousPassportsPage } from './pages/PreviousPassportsPage'
 
 function App() {
   return (
@@ -29,6 +33,10 @@ function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/activities" element={<AvailableActivitiesPage />} />
             <Route path="/activities/:eventId" element={<ActivityDetailsPage />} />
+            <Route path="/passport" element={<CurrentPassportPage />} />
+            <Route path="/passports" element={<PreviousPassportsPage />} />
+            <Route path="/passports/:passportId" element={<PassportDetailsPage />} />
+            <Route path="/history" element={<CompletionHistoryPage />} />
 
             <Route element={<RequireAdmin />}>
               <Route path="/admin" element={<AdminDashboardPage />} />
