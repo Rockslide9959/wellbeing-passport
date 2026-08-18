@@ -9,7 +9,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
-  const [profileLoading, setProfileLoading] = useState(false)
+  // Set in the same callback as `user`, so there's never a render where a
+  // freshly-authenticated user's profile fetch hasn't started yet but
+  // profileFetched is stale-false-turned-true from a previous user/session.
+  const [profileFetched, setProfileFetched] = useState(false)
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
@@ -17,6 +20,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthLoading(false)
       if (!nextUser) {
         setProfile(null)
+        setProfileFetched(true)
+      } else {
+        setProfileFetched(false)
       }
     })
     return unsubscribe
@@ -26,16 +32,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) {
       return
     }
-    setProfileLoading(true)
     const unsubscribe = onSnapshot(
       doc(db, 'users', user.uid),
       (snapshot) => {
         setProfile(snapshot.exists() ? (snapshot.data() as UserProfile) : null)
-        setProfileLoading(false)
+        setProfileFetched(true)
       },
       () => {
         setProfile(null)
-        setProfileLoading(false)
+        setProfileFetched(true)
       },
     )
     return unsubscribe
@@ -44,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: AuthContextValue = {
     user,
     profile,
-    loading: authLoading || (user !== null && profileLoading && profile === null),
+    loading: authLoading || (user !== null && !profileFetched),
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

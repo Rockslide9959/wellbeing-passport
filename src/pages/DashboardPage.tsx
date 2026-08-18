@@ -8,12 +8,20 @@ export function DashboardPage() {
     <main className="placeholder">
       <h1>Welcome{profile ? `, ${profile.fullName}` : ''}</h1>
       <p>
-        You're logged in as {profile?.role === 'admin' ? 'an administrator' : 'an employee'}. Wellbeing
-        activities, your passport, and more are on the way.
+        You're logged in as {profile?.role === 'admin' ? 'an administrator' : 'an employee'}. Your passport view is
+        on the way.
+      </p>
+      <p>
+        <Link to="/activities">Browse wellbeing activities</Link>
       </p>
       <p>
         <Link to="/profile">View profile</Link>
       </p>
+      {profile?.role === 'admin' && (
+        <p>
+          <Link to="/admin">Go to admin dashboard</Link>
+        </p>
+      )}
     </main>
   )
 }

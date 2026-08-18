@@ -1,11 +1,17 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import './App.css'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { ProfilePage } from './features/auth/ProfilePage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { RequireAdmin, RequireAuth } from './features/auth/RequireAuth'
+import { ActivitiesListPage } from './pages/admin/ActivitiesListPage'
+import { CreateActivityPage } from './pages/admin/CreateActivityPage'
+import { EditActivityPage } from './pages/admin/EditActivityPage'
+import { ActivityDetailsPage } from './pages/ActivityDetailsPage'
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
+import { AvailableActivitiesPage } from './pages/AvailableActivitiesPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
@@ -21,9 +27,14 @@ function App() {
           <Route element={<RequireAuth />}>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/activities" element={<AvailableActivitiesPage />} />
+            <Route path="/activities/:eventId" element={<ActivityDetailsPage />} />
 
             <Route element={<RequireAdmin />}>
               <Route path="/admin" element={<AdminDashboardPage />} />
+              <Route path="/admin/activities" element={<ActivitiesListPage />} />
+              <Route path="/admin/activities/new" element={<CreateActivityPage />} />
+              <Route path="/admin/activities/:eventId" element={<EditActivityPage />} />
             </Route>
           </Route>
 

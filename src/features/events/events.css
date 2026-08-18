@@ -1,0 +1,187 @@
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 640px;
+}
+
+.event-form fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.event-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.event-field label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.event-field input,
+.event-field select,
+.event-field textarea {
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #b8b8b8;
+  border-radius: 8px;
+  min-height: 44px;
+}
+
+.event-field textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.event-field input:focus-visible,
+.event-field select:focus-visible,
+.event-field textarea:focus-visible {
+  outline: 3px solid #1b6f6a;
+  outline-offset: 1px;
+}
+
+.event-field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+
+@media (min-width: 560px) {
+  .event-field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.event-form-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: 3px solid #0b3d3a;
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  color: #fff;
+  background-color: #1b6f6a;
+}
+
+.btn-secondary {
+  color: #1b6f6a;
+  background-color: #fff;
+  border-color: #1b6f6a;
+}
+
+.btn-danger {
+  color: #fff;
+  background-color: #9a1c1c;
+}
+
+.form-error {
+  color: #9a1c1c;
+  background: #fdecec;
+  border: 1px solid #f3b8b8;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.95rem;
+}
+
+.activity-card {
+  border: 1px solid #e2e2e2;
+  border-radius: 12px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: #fff;
+}
+
+.activity-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.activity-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.lifecycle-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.lifecycle-tag--upcoming {
+  background: #e6eef8;
+  color: #1c3d6b;
+}
+.lifecycle-tag--claimable {
+  background: #e3f6e6;
+  color: #146c2e;
+}
+.lifecycle-tag--closed {
+  background: #eee;
+  color: #444;
+}
+.lifecycle-tag--cancelled {
+  background: #fdecec;
+  color: #9a1c1c;
+}
+.lifecycle-tag--completed {
+  background: #eee6fb;
+  color: #4a2c8f;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #eee;
+  color: #333;
+}

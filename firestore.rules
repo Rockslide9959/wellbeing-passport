@@ -40,6 +40,42 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    match /events/{eventId} {
+      // Employees may only see activities that were published (including ones
+      // later cancelled, so the cancellation is visible); drafts and archived
+      // activities are admin-only.
+      allow get, list: if isAdmin() || resource.data.status in ['published', 'cancelled'];
+
+      allow create: if isAdmin()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status in ['draft', 'published']
+        && request.resource.data.category in
+          ['physical', 'emotional-mental', 'occupational', 'intellectual', 'financial', 'community-environmental']
+        && request.resource.data.format in
+          ['in-person', 'talk', 'online-session', 'workshop', 'activity', 'volunteer-community', 'other']
+        && request.resource.data.title is string && request.resource.data.title.size() > 0
+        && request.resource.data.eventEnd > request.resource.data.eventStart
+        && request.resource.data.submissionClosesAt > request.resource.data.submissionOpensAt
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.status in ['draft', 'published', 'cancelled', 'archived']
+        && request.resource.data.category in
+          ['physical', 'emotional-mental', 'occupational', 'intellectual', 'financial', 'community-environmental']
+        && request.resource.data.format in
+          ['in-person', 'talk', 'online-session', 'workshop', 'activity', 'volunteer-community', 'other']
+        && request.resource.data.title is string && request.resource.data.title.size() > 0
+        && request.resource.data.eventEnd > request.resource.data.eventStart
+        && request.resource.data.submissionClosesAt > request.resource.data.submissionOpensAt;
+
+      // Prefer archiving over deleting activities that may already have completions.
+      allow delete: if false;
+    }
+
     // Deny everything else by default; future collections opt in explicitly.
     match /{document=**} {
       allow read, write: if false;
