@@ -1,0 +1,58 @@
+.puzzle-passport {
+  margin: 0 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.puzzle-passport__svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+
+.puzzle-passport__piece {
+  stroke-width: 1.5;
+  transition: fill 0.3s ease;
+}
+
+.puzzle-passport__piece--empty {
+  fill: #f2f2f2;
+  stroke: #c8c8c8;
+}
+
+.puzzle-passport__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.puzzle-passport__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.puzzle-passport__swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.puzzle-passport__legend-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.puzzle-passport__caption {
+  font-weight: 600;
+  font-size: 0.9rem;
+}

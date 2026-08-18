@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { PassportProgressList } from '../features/passport/PassportProgressList'
 import { subscribeToPassport } from '../features/passport/passportService'
+import { PuzzlePassport } from '../features/passport/PuzzlePassport'
 import { formatDateTime } from '../lib/formatDate'
 import type { Passport } from '../types/passport'
 
@@ -36,6 +37,7 @@ export function PassportDetailsPage() {
       <p>Status: {passport.status === 'completed' ? 'Completed' : 'Active'}</p>
       <p>Started {formatDateTime(passport.startedAt.toDate())}</p>
       {passport.completedAt && <p>Completed {formatDateTime(passport.completedAt.toDate())}</p>}
+      <PuzzlePassport categoryProgress={passport.categoryProgress} />
       <PassportProgressList categoryProgress={passport.categoryProgress} />
     </main>
   )

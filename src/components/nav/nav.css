@@ -1,0 +1,127 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-shell__skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0.5rem;
+  z-index: 30;
+  background: #1b6f6a;
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 8px 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-shell__skip-link:focus {
+  top: 0;
+}
+
+.app-shell__content:focus {
+  outline: none;
+}
+
+.app-shell__content {
+  flex: 1;
+  padding-bottom: 4.5rem;
+}
+
+/* Mobile-first: fixed bottom tab bar. */
+.app-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-top: 1px solid #e2e2e2;
+  padding: 0.25rem max(0.25rem, env(safe-area-inset-left)) max(0.25rem, env(safe-area-inset-bottom));
+}
+
+.app-nav__links {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+}
+
+.app-nav__link,
+.app-nav__logout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  flex: 1 0 auto;
+  min-width: 4rem;
+  min-height: 48px;
+  padding: 0.3rem 0.4rem;
+  color: #555;
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.app-nav__link--active {
+  color: #1b6f6a;
+}
+
+.app-nav__icon {
+  width: 22px;
+  height: 22px;
+}
+
+.app-nav__link:focus-visible,
+.app-nav__logout:focus-visible {
+  outline: 3px solid #1b6f6a;
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.app-nav__logout {
+  color: #9a1c1c;
+  border-left: 1px solid #e2e2e2;
+}
+
+/* Desktop/tablet: switch to a top bar. */
+@media (min-width: 768px) {
+  .app-shell__content {
+    padding-bottom: 0;
+    padding-top: 3.75rem;
+  }
+
+  .app-nav {
+    top: 0;
+    bottom: auto;
+    border-top: none;
+    border-bottom: 1px solid #e2e2e2;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app-nav__links {
+    flex: none;
+    max-width: 720px;
+  }
+
+  .app-nav__link,
+  .app-nav__logout {
+    flex-direction: row;
+    min-width: auto;
+    padding: 0.9rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .app-nav__icon {
+    width: 18px;
+    height: 18px;
+  }
+}

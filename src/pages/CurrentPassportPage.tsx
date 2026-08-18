@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../features/auth/useAuth'
 import { PassportProgressList } from '../features/passport/PassportProgressList'
 import { subscribeToActivePassport } from '../features/passport/passportService'
+import { PuzzlePassport } from '../features/passport/PuzzlePassport'
 import type { Passport } from '../types/passport'
 
 export function CurrentPassportPage() {
@@ -21,6 +22,7 @@ export function CurrentPassportPage() {
       {passport && (
         <>
           <p>Passport #{passport.passportNumber}</p>
+          <PuzzlePassport categoryProgress={passport.categoryProgress} />
           <PassportProgressList categoryProgress={passport.categoryProgress} />
         </>
       )}
