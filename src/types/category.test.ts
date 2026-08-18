@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { contrastRatio } from '../lib/colorContrast'
 import {
   getWellbeingCategory,
   isWellbeingCategoryId,
@@ -21,6 +22,12 @@ describe('WELLBEING_CATEGORIES', () => {
     for (const category of WELLBEING_CATEGORIES) {
       expect(category.label.length).toBeGreaterThan(0)
       expect(category.color).toMatch(/^#[0-9a-f]{6}$/i)
+    }
+  })
+
+  it('meets WCAG AA contrast (4.5:1) for every color/colorText pairing', () => {
+    for (const category of WELLBEING_CATEGORIES) {
+      expect(contrastRatio(category.color, category.colorText)).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

@@ -14,12 +14,13 @@ export interface WellbeingCategoryDefinition {
 }
 
 // Fixed, controlled set — six wellbeing categories, each worth six passport spots.
-// Colors are inspired by the existing physical tracker's identity system.
+// Colors are inspired by the existing physical tracker's identity system, darkened
+// as needed so every color/colorText pairing clears WCAG AA (4.5:1) for normal text.
 export const WELLBEING_CATEGORIES: readonly WellbeingCategoryDefinition[] = [
-  { id: 'physical', label: 'Physical wellness', color: '#3a9d4f', colorText: '#ffffff' },
-  { id: 'emotional-mental', label: 'Emotional and mental wellness', color: '#e07b1e', colorText: '#ffffff' },
+  { id: 'physical', label: 'Physical wellness', color: '#308342', colorText: '#ffffff' },
+  { id: 'emotional-mental', label: 'Emotional and mental wellness', color: '#af6017', colorText: '#ffffff' },
   { id: 'occupational', label: 'Occupational health and wellness', color: '#6b6f76', colorText: '#ffffff' },
-  { id: 'intellectual', label: 'Intellectual wellness', color: '#1f8fe0', colorText: '#ffffff' },
+  { id: 'intellectual', label: 'Intellectual wellness', color: '#1a78bc', colorText: '#ffffff' },
   { id: 'financial', label: 'Financial wellness', color: '#1b3f8f', colorText: '#ffffff' },
   { id: 'community-environmental', label: 'Community and environmental wellness', color: '#8ecb6b', colorText: '#153311' },
 ] as const
