@@ -48,6 +48,28 @@ service cloud.firestore {
             + map.financial + map['community-environmental']) <= 1;
     }
 
+    function categoryProgressSum(map) {
+      return map.physical + map['emotional-mental'] + map.occupational
+        + map.intellectual + map.financial + map['community-environmental'];
+    }
+
+    // True iff exactly one of the six categories moved from oldMap to newMap,
+    // and it moved by exactly `expectedDelta` (every other category unchanged).
+    // Works because each per-category term is constrained to be either 0 or
+    // expectedDelta, so the only way their sum can equal expectedDelta (which
+    // is always +/-1, never 0) is if exactly one term contributed it.
+    function isSingleCategoryStep(newMap, oldMap, expectedDelta) {
+      return (newMap.physical - oldMap.physical == 0 || newMap.physical - oldMap.physical == expectedDelta)
+        && (newMap['emotional-mental'] - oldMap['emotional-mental'] == 0
+            || newMap['emotional-mental'] - oldMap['emotional-mental'] == expectedDelta)
+        && (newMap.occupational - oldMap.occupational == 0 || newMap.occupational - oldMap.occupational == expectedDelta)
+        && (newMap.intellectual - oldMap.intellectual == 0 || newMap.intellectual - oldMap.intellectual == expectedDelta)
+        && (newMap.financial - oldMap.financial == 0 || newMap.financial - oldMap.financial == expectedDelta)
+        && (newMap['community-environmental'] - oldMap['community-environmental'] == 0
+            || newMap['community-environmental'] - oldMap['community-environmental'] == expectedDelta)
+        && (categoryProgressSum(newMap) - categoryProgressSum(oldMap)) == expectedDelta;
+    }
+
     match /users/{userId} {
       allow get: if isSelf(userId) || isAdmin();
       allow list: if isAdmin();
@@ -198,20 +220,37 @@ service cloud.firestore {
 
       // Progress updates (employee completions advancing their own active
       // passport) and corrections (admin adjusting a category count) both flow
-      // through here. This enforces ownership/admin access, immutable identity
-      // fields, valid shape, and a one-way active -> completed transition
-      // (a completed passport can never be reopened). Precise per-write delta
-      // validation (exactly one category changing by exactly +/-1) is planned
-      // as part of the dedicated security-rules hardening pass — see the
-      // README "Known limitations" section.
-      allow update: if (isSelf(resource.data.employeeUid) || isAdmin())
-        && request.resource.data.employeeUid == resource.data.employeeUid
+      // through here. Identity fields are immutable, a completed passport can
+      // never be reopened, and — the precise per-write delta check — exactly
+      // one category may move, and only by exactly +1 (employee completing a
+      // slot) or exactly -1 (admin reversing one via correctCompletion).
+      allow update: if request.resource.data.employeeUid == resource.data.employeeUid
         && request.resource.data.passportNumber == resource.data.passportNumber
         && request.resource.data.startedAt == resource.data.startedAt
         && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.status in ['active', 'completed']
-        && (resource.data.status == 'active' || request.resource.data.status == resource.data.status)
-        && isValidCategoryProgressMap(request.resource.data.categoryProgress);
+        && isValidCategoryProgressMap(request.resource.data.categoryProgress)
+        && request.resource.data.overallProgress == categoryProgressSum(request.resource.data.categoryProgress)
+        && (
+          // Employee advances their own active passport by exactly one slot,
+          // optionally completing it in the same write (the final slot).
+          (isSelf(resource.data.employeeUid)
+            && resource.data.status == 'active'
+            && isSingleCategoryStep(request.resource.data.categoryProgress, resource.data.categoryProgress, 1)
+            && (
+              (request.resource.data.status == 'active'
+                && request.resource.data.completedAt == resource.data.completedAt)
+              || (request.resource.data.status == 'completed'
+                && request.resource.data.completedAt == request.time
+                && request.resource.data.overallProgress == 36)
+            ))
+          ||
+          // Admin correction: reverse exactly one slot on a still-active passport.
+          (isAdmin()
+            && resource.data.status == 'active'
+            && request.resource.data.status == 'active'
+            && request.resource.data.completedAt == resource.data.completedAt
+            && isSingleCategoryStep(request.resource.data.categoryProgress, resource.data.categoryProgress, -1))
+        );
 
       // Preserved permanently in passport history — never deleted.
       allow delete: if false;
