@@ -57,8 +57,6 @@
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  flex: 1 0 auto;
-  min-width: 4rem;
   min-height: 48px;
   padding: 0.3rem 0.4rem;
   color: #555;
@@ -68,6 +66,21 @@
   background: none;
   border: none;
   cursor: pointer;
+}
+
+/* Only individual links inside .app-nav__links (flex:1) should grow to share
+   that row's width equally. .app-nav__logout is a sibling of that whole
+   group, one level up in .app-nav's flex row — giving it the same flex-grow
+   made it compete for space against the entire tab group instead of just
+   sizing to its own content, squeezing every tab down to fit a scrollable
+   sliver while logout ballooned to roughly half the bar. */
+.app-nav__link {
+  flex: 1 0 auto;
+  min-width: 4rem;
+}
+
+.app-nav__logout {
+  flex: 0 0 auto;
 }
 
 .app-nav__link--active {
