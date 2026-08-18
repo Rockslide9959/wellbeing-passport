@@ -2,7 +2,45 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Deny everything by default; every collection below opts in explicitly.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{userId} {
+      allow get: if isSelf(userId) || isAdmin();
+      allow list: if isAdmin();
+
+      // Public registration: an employee may create exactly one profile for
+      // themselves, always as role "employee". Admin accounts are never
+      // created through this rule — only via the documented manual bootstrap.
+      allow create: if isSelf(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.role == 'employee'
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() > 0
+        && request.resource.data.fullName.size() <= 100
+        && request.resource.data.employeeNumber is string
+        && request.resource.data.employeeNumber.matches('^[A-Z0-9-]{4,20}$')
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'fullName', 'employeeNumber', 'role', 'createdAt']);
+
+      // Role, employee number and UID are immutable from the client once set
+      // (including by the owning employee) — corrections go through the
+      // documented admin bootstrap process, not client writes.
+      allow update, delete: if false;
+    }
+
+    // Deny everything else by default; future collections opt in explicitly.
     match /{document=**} {
       allow read, write: if false;
     }
