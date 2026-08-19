@@ -1,0 +1,70 @@
+.admin-console__header {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 0;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid #e2e2e2;
+  margin-top: 1.25rem;
+}
+
+.admin-tabs__link {
+  padding: 0.7rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #555;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+
+.admin-tabs__link--active {
+  color: #1b6f6a;
+  border-bottom-color: #1b6f6a;
+}
+
+.admin-tabs__link:focus-visible {
+  outline: 3px solid #1b6f6a;
+  outline-offset: -3px;
+  border-radius: 6px;
+}
+
+/* Tab-panel pages already carry .page's own top padding; this trims it down
+   since .admin-console__header above already opened up breathing room. */
+.page--tab {
+  padding-top: 1rem;
+}
+
+.feed-filter {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 1.25rem;
+}
+
+.feed-filter__btn {
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid #c8c8c8;
+  background: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: #444;
+}
+
+.feed-filter__btn--active {
+  background: #1b6f6a;
+  border-color: #1b6f6a;
+  color: #fff;
+}
+
+.feed-filter__btn:focus-visible {
+  outline: 3px solid #0b3d3a;
+  outline-offset: 2px;
+}

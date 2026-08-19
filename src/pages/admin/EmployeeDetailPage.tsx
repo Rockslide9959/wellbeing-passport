@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { subscribeToEmployeeProfile } from '../../features/admin/employeesService'
 import '../../features/events/events.css'
+import { PassportCompleteBadge } from '../../features/passport/PassportCompleteBadge'
 import { PassportProgressList } from '../../features/passport/PassportProgressList'
 import {
   subscribeToActivePassport,
@@ -90,7 +91,10 @@ export function EmployeeDetailPage() {
       {completedPassports !== null && completedPassports.length > 0 && (
         <ul className="activity-list">
           {completedPassports.map((passport) => (
-            <li key={passport.id} className="activity-card">
+            <li key={passport.id} className="activity-card activity-card--passport-complete">
+              <div className="activity-card__meta">
+                <PassportCompleteBadge />
+              </div>
               <h3>
                 <Link to={`/passports/${passport.id}`}>Passport #{passport.passportNumber}</Link>
               </h3>

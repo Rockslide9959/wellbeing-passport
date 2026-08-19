@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { subscribeToEmployees } from '../../features/admin/employeesService'
 import '../../features/events/events.css'
+import '../../features/admin/admin.css'
 import type { UserProfile } from '../../types/user'
 
 export function EmployeesListPage() {
@@ -21,8 +22,8 @@ export function EmployeesListPage() {
   }, [employees, search])
 
   return (
-    <main className="page">
-      <h1>Employees</h1>
+    <main className="page page--tab">
+      <h2>Employees</h2>
 
       <div className="event-field" style={{ maxWidth: 360 }}>
         <label htmlFor="employee-search">Search by name or employee number</label>

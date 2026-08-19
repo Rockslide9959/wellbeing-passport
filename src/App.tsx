@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { AppLayout } from './components/nav/AppLayout'
 import { AuthProvider } from './features/auth/AuthProvider'
@@ -14,7 +14,7 @@ import { ActivityDetailsPage } from './pages/ActivityDetailsPage'
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
 import { EmployeeDetailPage } from './pages/admin/EmployeeDetailPage'
 import { EmployeesListPage } from './pages/admin/EmployeesListPage'
-import { NotificationsPage } from './pages/admin/NotificationsPage'
+import { RecentCompletionsPage } from './pages/admin/RecentCompletionsPage'
 import { AvailableActivitiesPage } from './pages/AvailableActivitiesPage'
 import { CompletionHistoryPage } from './pages/CompletionHistoryPage'
 import { CurrentPassportPage } from './pages/CurrentPassportPage'
@@ -44,12 +44,14 @@ function App() {
               <Route path="/history" element={<CompletionHistoryPage />} />
 
               <Route element={<RequireAdmin />}>
-                <Route path="/admin" element={<AdminDashboardPage />} />
-                <Route path="/admin/notifications" element={<NotificationsPage />} />
-                <Route path="/admin/activities" element={<ActivitiesListPage />} />
+                <Route path="/admin" element={<AdminDashboardPage />}>
+                  <Route index element={<Navigate to="activities" replace />} />
+                  <Route path="activities" element={<ActivitiesListPage />} />
+                  <Route path="employees" element={<EmployeesListPage />} />
+                  <Route path="completions" element={<RecentCompletionsPage />} />
+                </Route>
                 <Route path="/admin/activities/new" element={<CreateActivityPage />} />
                 <Route path="/admin/activities/:eventId" element={<EditActivityPage />} />
-                <Route path="/admin/employees" element={<EmployeesListPage />} />
                 <Route path="/admin/employees/:uid" element={<EmployeeDetailPage />} />
               </Route>
             </Route>

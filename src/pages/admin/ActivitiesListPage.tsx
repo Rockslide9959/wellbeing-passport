@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CategoryBadge } from '../../features/categories/CategoryBadge'
 import { subscribeToAllEvents } from '../../features/events/eventsService'
 import '../../features/events/events.css'
+import '../../features/admin/admin.css'
 import { formatDateTime } from '../../lib/formatDate'
 import { getEventFormat } from '../../types/event'
 import type { WellbeingEvent } from '../../types/event'
@@ -13,9 +14,9 @@ export function ActivitiesListPage() {
   useEffect(() => subscribeToAllEvents(setEvents), [])
 
   return (
-    <main className="page">
+    <main className="page page--tab">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <h1>Activities</h1>
+        <h2>Activities</h2>
         <Link className="btn btn-primary" to="/admin/activities/new">
           Create activity
         </Link>

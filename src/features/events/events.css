@@ -185,3 +185,32 @@
   background: #eee;
   color: #333;
 }
+
+.status-tag--done {
+  background: #e3f6e6;
+  color: #146c2e;
+}
+
+.activities-completed-section {
+  margin-top: 2rem;
+}
+
+.activities-completed-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.9rem;
+}
+
+.activity-card--completed {
+  background: #f7faf8;
+  border-color: #dce8de;
+}
+
+.activity-card--completed h3 {
+  color: #3a4a3d;
+}
+
+.activity-card--passport-complete {
+  background: linear-gradient(135deg, #fffdf5, #fff3cf);
+  border-color: #e8c76b;
+  box-shadow: 0 1px 3px rgba(180, 140, 20, 0.18);
+}

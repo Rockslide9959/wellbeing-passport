@@ -18,6 +18,7 @@ export function CompletionHistoryPage() {
   return (
     <main className="page">
       <h1>Completion history</h1>
+      <p>Your full record of every activity you've completed, newest first — it stays here even after an activity expires.</p>
       {completions === null && <p>Loading…</p>}
       {completions !== null && completions.length === 0 && <p>You haven't completed any activities yet.</p>}
       {completions !== null && completions.length > 0 && (

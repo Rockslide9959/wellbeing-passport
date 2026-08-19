@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -237,6 +238,15 @@ export function subscribeToCompletedPassports(uid: string, onChange: (passports:
 
 export function subscribeToCompletionHistory(uid: string, onChange: (completions: Completion[]) => void): Unsubscribe {
   const q = query(collection(db, 'completions'), where('employeeUid', '==', uid), orderBy('completedAt', 'desc'))
+  return onSnapshot(q, (snapshot) => onChange(fromDocs<Completion>(snapshot)))
+}
+
+/** Live subscription to the most recent activity completions across every employee. Admin-only per rules. */
+export function subscribeToAllCompletions(
+  onChange: (completions: Completion[]) => void,
+  max = 300,
+): Unsubscribe {
+  const q = query(collection(db, 'completions'), orderBy('completedAt', 'desc'), limit(max))
   return onSnapshot(q, (snapshot) => onChange(fromDocs<Completion>(snapshot)))
 }
 

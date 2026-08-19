@@ -1,52 +1,27 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { subscribeToNotifications } from '../features/notifications/notificationsService'
-import '../features/events/events.css'
-import { formatDateTime } from '../lib/formatDate'
-import type { PassportCompletedNotification } from '../types/notification'
+import { NavLink, Outlet } from 'react-router-dom'
+import '../features/admin/admin.css'
 
-const RECENT_COUNT = 5
+const tabClass = ({ isActive }: { isActive: boolean }) =>
+  `admin-tabs__link${isActive ? ' admin-tabs__link--active' : ''}`
 
 export function AdminDashboardPage() {
-  const [notifications, setNotifications] = useState<PassportCompletedNotification[] | null>(null)
-
-  useEffect(() => subscribeToNotifications(setNotifications, RECENT_COUNT), [])
-
   return (
-    <main className="page">
-      <h1>Admin dashboard</h1>
-      <p style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <Link className="btn btn-secondary" to="/admin/activities">
-          Manage activities
-        </Link>
-        <Link className="btn btn-secondary" to="/admin/employees">
-          Browse employees
-        </Link>
-      </p>
-
-      <h2>Recent passport completions</h2>
-      {notifications === null && <p>Loading…</p>}
-      {notifications !== null && notifications.length === 0 && (
-        <p>No employees have completed a full passport yet.</p>
-      )}
-      {notifications !== null && notifications.length > 0 && (
-        <>
-          <ul className="activity-list">
-            {notifications.map((notification) => (
-              <li key={notification.id} className="activity-card">
-                <h3>{notification.employeeName}</h3>
-                <p>
-                  Employee number {notification.employeeNumber} · Passport #{notification.passportNumber}
-                </p>
-                <p>Completed {formatDateTime(notification.completedAt.toDate())}</p>
-              </li>
-            ))}
-          </ul>
-          <p>
-            <Link to="/admin/notifications">View all notifications</Link>
-          </p>
-        </>
-      )}
-    </main>
+    <div>
+      <div className="admin-console__header">
+        <h1>Manager console</h1>
+        <nav className="admin-tabs" aria-label="Manager console sections">
+          <NavLink to="/admin/activities" className={tabClass}>
+            Manage activities
+          </NavLink>
+          <NavLink to="/admin/employees" className={tabClass}>
+            Browse employees
+          </NavLink>
+          <NavLink to="/admin/completions" className={tabClass}>
+            Recent completions
+          </NavLink>
+        </nav>
+      </div>
+      <Outlet />
+    </div>
   )
 }

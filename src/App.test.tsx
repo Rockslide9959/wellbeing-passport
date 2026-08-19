@@ -25,6 +25,7 @@ vi.mock('firebase/firestore', () => ({
   doc: vi.fn(),
   collection: vi.fn(),
   query: vi.fn(),
+  where: vi.fn(),
   orderBy: vi.fn(),
   limit: vi.fn(),
   // Serves both the AuthProvider's single-document profile subscription
@@ -75,7 +76,7 @@ describe('App routing', () => {
     setLocation('/admin')
     render(<App />)
     expect(await screen.findByRole('heading', { name: /Welcome/ })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Admin dashboard' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Manager console' })).not.toBeInTheDocument()
   })
 
   it('lets a signed-in admin reach an admin-only route', async () => {
@@ -83,6 +84,6 @@ describe('App routing', () => {
     mockProfile = { uid: 'admin-1', fullName: 'Admin One', employeeNumber: 'ADMIN-0001', role: 'admin' } as UserProfile
     setLocation('/admin')
     render(<App />)
-    expect(await screen.findByRole('heading', { name: 'Admin dashboard' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Manager console' })).toBeInTheDocument()
   })
 })
